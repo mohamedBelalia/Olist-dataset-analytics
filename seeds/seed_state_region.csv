@@ -1,0 +1,28 @@
+state_code,state_name,region_code,region_name
+AC,Acre,1,Norte
+AM,Amazonas,1,Norte
+AP,Amapá,1,Norte
+PA,Pará,1,Norte
+RO,Rondônia,1,Norte
+RR,Roraima,1,Norte
+TO,Tocantins,1,Norte
+AL,Alagoas,2,Nordeste
+BA,Bahia,2,Nordeste
+CE,Ceará,2,Nordeste
+MA,Maranhão,2,Nordeste
+PB,Paraíba,2,Nordeste
+PE,Pernambuco,2,Nordeste
+PI,Piauí,2,Nordeste
+RN,Rio Grande do Norte,2,Nordeste
+SE,Sergipe,2,Nordeste
+ES,Espírito Santo,3,Sudeste
+MG,Minas Gerais,3,Sudeste
+RJ,Rio de Janeiro,3,Sudeste
+SP,São Paulo,3,Sudeste
+PR,Paraná,4,Sul
+RS,Rio Grande do Sul,4,Sul
+SC,Santa Catarina,4,Sul
+DF,Distrito Federal,5,Centro-Oeste
+GO,Goiás,5,Centro-Oeste
+MS,Mato Grosso do Sul,5,Centro-Oeste
+MT,Mato Grosso,5,Centro-Oeste

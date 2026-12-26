@@ -1,0 +1,227 @@
+version: 2
+
+sources:
+  - name: olist
+    description: >
+      Raw Olist files (Kaggle "Brazilian E-Commerce Public Dataset by Olist"),
+      loaded as is into the `source_data` schema of DuckDB by `load_source_data.py`.
+      About 100,000 anonymized orders placed between 2016 and 2018.
+    schema: source_data
+    meta:
+      provider: Olist (via Kaggle)
+      url: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+      license: CC BY-NC-SA 4.0 (non-commercial use, attribution, share-alike)
+      loaded_by: load_source_data.py (DuckDB read_csv_auto, no transformation)
+
+    tables:
+      - name: olist_orders_dataset
+        description: One row per order, with its status and key dates (purchase, approval, shipping, delivery, estimated delivery).
+        columns:
+          - name: order_id
+            description: Order identifier.
+            data_tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: Customer identifier for this order (a new customer_id is created for every order).
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_customers_dataset')
+                    field: customer_id
+          - name: order_status
+            description: Order status.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'created', 'approved']
+          - name: order_purchase_timestamp
+            description: Date and time of purchase.
+            data_tests:
+              - not_null
+          - name: order_approved_at
+            description: Date and time the payment was approved.
+          - name: order_delivered_carrier_date
+            description: Date the order was handed to the carrier.
+          - name: order_delivered_customer_date
+            description: Actual delivery date to the customer (null if not delivered).
+          - name: order_estimated_delivery_date
+            description: Delivery date promised to the customer at purchase.
+
+      - name: olist_order_items_dataset
+        description: One row per product in an order (an order with 3 products has 3 rows).
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns: ['order_id', 'order_item_id']
+        columns:
+          - name: order_id
+            description: Order identifier.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_orders_dataset')
+                    field: order_id
+          - name: order_item_id
+            description: Sequence number of the item inside the order (1, 2, 3...).
+          - name: product_id
+            description: Product identifier.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_products_dataset')
+                    field: product_id
+          - name: seller_id
+            description: Seller identifier.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_sellers_dataset')
+                    field: seller_id
+          - name: shipping_limit_date
+            description: Date by which the seller must hand the item to the carrier.
+          - name: price
+            description: Item price (BRL), excluding shipping.
+          - name: freight_value
+            description: Shipping cost of the item (BRL).
+
+      - name: olist_order_payments_dataset
+        description: One row per payment of an order (an order can be paid with several payments).
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns: ['order_id', 'payment_sequential']
+        columns:
+          - name: order_id
+            description: Order identifier.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_orders_dataset')
+                    field: order_id
+          - name: payment_sequential
+            description: Sequence number of the payment inside the order.
+          - name: payment_type
+            description: Payment method.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+          - name: payment_installments
+            description: Number of installments chosen by the customer.
+          - name: payment_value
+            description: Amount paid (BRL).
+
+      - name: olist_order_reviews_dataset
+        description: >
+          Customer reviews. review_id is NOT unique in the raw data (814 duplicates)
+          and some orders have several reviews: deduplicated in the intermediate layer.
+        columns:
+          - name: review_id
+            description: Review identifier (not unique in the raw data).
+          - name: order_id
+            description: Reviewed order.
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('olist', 'olist_orders_dataset')
+                    field: order_id
+          - name: review_score
+            description: Score from 1 to 5.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [1, 2, 3, 4, 5]
+                    quote: false
+          - name: review_comment_title
+            description: Comment title (optional, in Portuguese).
+          - name: review_comment_message
+            description: Comment text (optional, in Portuguese).
+          - name: review_creation_date
+            description: Date the satisfaction survey was sent to the customer.
+          - name: review_answer_timestamp
+            description: Date and time the customer answered.
+
+      - name: olist_customers_dataset
+        description: One row per customer_id (one per order). The real customer is customer_unique_id.
+        columns:
+          - name: customer_id
+            description: Customer identifier for one order.
+            data_tests:
+              - unique
+              - not_null
+          - name: customer_unique_id
+            description: Real customer identifier (same person across several orders).
+            data_tests:
+              - not_null
+          - name: customer_zip_code_prefix
+            description: First 5 digits of the customer's zip code.
+          - name: customer_city
+            description: Customer city.
+          - name: customer_state
+            description: Customer state (2-letter code).
+
+      - name: olist_sellers_dataset
+        description: One row per seller.
+        columns:
+          - name: seller_id
+            description: Seller identifier.
+            data_tests:
+              - unique
+              - not_null
+          - name: seller_zip_code_prefix
+            description: First 5 digits of the seller's zip code.
+          - name: seller_city
+            description: Seller city.
+          - name: seller_state
+            description: Seller state (2-letter code).
+
+      - name: olist_products_dataset
+        description: One row per product, with its category and physical characteristics.
+        columns:
+          - name: product_id
+            description: Product identifier.
+            data_tests:
+              - unique
+              - not_null
+          - name: product_category_name
+            description: Category name in Portuguese (null for 610 products).
+          - name: product_weight_g
+            description: Weight in grams.
+          - name: product_length_cm
+            description: Length in centimeters.
+          - name: product_height_cm
+            description: Height in centimeters.
+          - name: product_width_cm
+            description: Width in centimeters.
+
+      - name: olist_geolocation_dataset
+        description: >
+          Coordinates per zip code prefix. Contains many duplicates
+          (1,000,163 rows for 19,015 prefixes): averaged in the staging layer.
+        columns:
+          - name: geolocation_zip_code_prefix
+            description: First 5 digits of the zip code.
+            data_tests:
+              - not_null
+          - name: geolocation_lat
+            description: Latitude.
+          - name: geolocation_lng
+            description: Longitude.
+          - name: geolocation_city
+            description: City.
+          - name: geolocation_state
+            description: State (2-letter code).
+
+      - name: product_category_name_translation
+        description: Translation of product categories from Portuguese to English (2 categories missing).
+        columns:
+          - name: product_category_name
+            description: Category name in Portuguese.
+            data_tests:
+              - unique
+              - not_null
+          - name: product_category_name_english
+            description: Category name in English.
