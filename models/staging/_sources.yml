@@ -188,6 +188,12 @@ sources:
               - not_null
           - name: product_category_name
             description: Category name in Portuguese (null for 610 products).
+          - name: product_name_lenght
+            description: Number of characters in the product name (typo "lenght" is in the raw file, fixed in stg_products).
+          - name: product_description_lenght
+            description: Number of characters in the product description (typo "lenght" is in the raw file, fixed in stg_products).
+          - name: product_photos_qty
+            description: Number of product photos published.
           - name: product_weight_g
             description: Weight in grams.
           - name: product_length_cm
