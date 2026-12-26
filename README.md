@@ -38,7 +38,7 @@ KPI definitions, formulas and the dimensional model are in
                                  (views)     (views)          (tables = star schema)
                                                                  │
                                                                  ▼
-                                                             dashboard
+                                          export_marts.py ──► Power BI dashboard
 ```
 
 | Layer | Schema | Models | Role |
@@ -112,6 +112,16 @@ dbt docs generate
 dbt docs serve               # opens http://localhost:8080
 ```
 
+### 5. Dashboard
+
+```powershell
+python export_marts.py       # exports the star schema to exports/*.parquet
+```
+
+Open [dashboard/olist_dashboard.pbix](dashboard/olist_dashboard.pbix) in Power BI Desktop and
+click **Refresh**. Model, measures and pages are described in
+[readme/09_dashboard.md](readme/09_dashboard.md).
+
 The connection profile is [profiles.yml](profiles.yml), in the project folder. dbt finds it
 automatically when commands are run from this folder. It points to the local file
 `projet_bi.duckdb` and contains no password.
@@ -128,6 +138,8 @@ succeed.
 ├── data/                        # Olist CSV files (not versioned, see step 2)
 ├── load_source_data.py          # E + L: CSV → DuckDB
 ├── explore_olist.py             # data exploration (figures of Livrable 2)
+├── export_marts.py              # marts → exports/*.parquet for the dashboard
+├── dashboard/                   # Power BI file + DAX measures
 ├── scripts/
 │   └── generate_holidays_seed.py
 ├── seeds/                       # enrichments + _seeds.yml (provenance)
@@ -222,6 +234,7 @@ Details: [readme/06_business_tests.md](readme/06_business_tests.md).
 | 6 – Business tests | [readme/06_business_tests.md](readme/06_business_tests.md) |
 | 7 – Documentation and lineage | [readme/07_documentation_lineage.md](readme/07_documentation_lineage.md) |
 | 8 – Project README | [readme/08_project_readme.md](readme/08_project_readme.md) |
+| 9 – Dashboard (Power BI) | [readme/09_dashboard.md](readme/09_dashboard.md) |
 
 ---
 

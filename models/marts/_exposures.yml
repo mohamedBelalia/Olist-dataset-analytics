@@ -1,0 +1,23 @@
+version: 2
+
+exposures:
+  - name: olist_marketplace_dashboard
+    label: Olist marketplace dashboard (Power BI)
+    type: dashboard
+    maturity: medium
+    description: >
+      Power BI dashboard answering the business question: which categories, regions and
+      sellers generate the revenue, and how much does delivery quality affect customer
+      satisfaction? Narrative path: Sales → Logistics → Satisfaction → Conclusion.
+      Reads the star schema exported by export_marts.py (exports/*.parquet).
+      File: dashboard/olist_dashboard.pbix.
+    owner:
+      name: Mohamed Belalia, Mohamed Elkandali
+    depends_on:
+      - ref('fct_orders')
+      - ref('fct_order_items')
+      - ref('dim_date')
+      - ref('dim_customers')
+      - ref('dim_sellers')
+      - ref('dim_products')
+      - ref('dim_payment_types')

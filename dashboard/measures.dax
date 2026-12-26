@@ -1,0 +1,214 @@
+// =====================================================================
+// DAX measures for the 11 KPIs of Livrable 2
+// Create them in Power BI: Modeling > New measure (one measure per block),
+// ideally in an empty table named "_Measures" to keep them together.
+//
+// Calculation rules (Livrable 2, section 2):
+//   - sales KPIs: valid orders only   -> is_valid_order = 1
+//   - delay KPIs: delivered orders    -> is_delivered = 1 (delay columns are blank otherwise)
+//   - one customer = customer_key (= customer_unique_id)
+//   - one score per order (already deduplicated by dbt)
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// AXIS 1 – SALES
+// ---------------------------------------------------------------------
+
+// KPI 1 – Revenue (product price, excluding freight, valid orders)
+Revenue =
+CALCULATE (
+    SUM ( fct_order_items[price] ),
+    fct_order_items[is_valid_order] = 1
+)
+
+// KPI 2 – Number of orders (order grain)
+Orders =
+CALCULATE (
+    DISTINCTCOUNT ( fct_orders[order_id] ),
+    fct_orders[is_valid_order] = 1
+)
+
+// Orders counted on the line fact: same filters as [Revenue]
+// (category, seller, product), used for the average basket
+Orders (items) =
+CALCULATE (
+    DISTINCTCOUNT ( fct_order_items[order_id] ),
+    fct_order_items[is_valid_order] = 1
+)
+
+// KPI 3 – Average basket
+Average Basket =
+DIVIDE ( [Revenue], [Orders (items)] )
+
+// KPI 4 – Monthly revenue growth (dim_date must be marked as date table)
+Revenue Previous Month =
+CALCULATE ( [Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+
+Revenue MoM Growth % =
+DIVIDE ( [Revenue] - [Revenue Previous Month], [Revenue Previous Month] )
+
+// KPI 5 – Repeat customer rate (customers with at least 2 valid orders)
+Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fct_orders[customer_key] ),
+    fct_orders[is_valid_order] = 1
+)
+
+Repeat Customers =
+VAR CustomersWithOrders =
+    CALCULATETABLE ( VALUES ( fct_orders[customer_key] ), fct_orders[is_valid_order] = 1 )
+RETURN
+    COUNTROWS (
+        FILTER (
+            CustomersWithOrders,
+            CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_valid_order] = 1 ) >= 2
+        )
+    )
+
+Repeat Customer Rate % =
+DIVIDE ( [Repeat Customers], [Customers] )
+
+
+// ---------------------------------------------------------------------
+// AXIS 2 – LOGISTICS
+// ---------------------------------------------------------------------
+
+// KPI 6 – Average delivery time (days)
+Avg Delivery Days =
+CALCULATE (
+    AVERAGE ( fct_orders[delivery_days] ),
+    fct_orders[is_delivered] = 1
+)
+
+// KPI 7 – Late rate
+Late Orders =
+CALCULATE ( SUM ( fct_orders[is_late] ), fct_orders[is_delivered] = 1 )
+
+Delivered Orders =
+CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[is_delivered] = 1 )
+
+Late Rate % =
+DIVIDE ( [Late Orders], [Delivered Orders] )
+
+// KPI 8 – Freight share
+Freight =
+CALCULATE (
+    SUM ( fct_order_items[freight_value] ),
+    fct_order_items[is_valid_order] = 1
+)
+
+Freight Share % =
+DIVIDE ( [Freight], [Revenue] )
+
+
+// ---------------------------------------------------------------------
+// AXIS 3 – SATISFACTION
+// ---------------------------------------------------------------------
+
+// KPI 9 – Average score
+Avg Review Score =
+AVERAGE ( fct_orders[review_score] )
+
+// KPI 10 – Negative review rate (score 1 or 2)
+Negative Review Rate % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fct_orders ), fct_orders[review_score] <= 2 ),
+    CALCULATE ( COUNTROWS ( fct_orders ), NOT ISBLANK ( fct_orders[review_score] ) )
+)
+
+// KPI 11 – Score gap due to lateness (stars lost by a late delivery)
+Avg Score On Time =
+CALCULATE ( [Avg Review Score], fct_orders[is_late] = 0 )
+
+Avg Score Late =
+CALCULATE ( [Avg Review Score], fct_orders[is_late] = 1 )
+
+Score Gap (On Time - Late) =
+[Avg Score On Time] - [Avg Score Late]
+
+
+// ---------------------------------------------------------------------
+// ORDER KPIs BY SELLER OR CATEGORY
+// Sellers and products only exist on fct_order_items. These versions keep the
+// orders that contain the filtered seller / category (TREATAS on order_id),
+// then compute the order-level KPI on them. Use them in visuals that
+// have dim_sellers or dim_products on an axis.
+// ---------------------------------------------------------------------
+
+Late Rate % (by item) =
+CALCULATE (
+    [Late Rate %],
+    TREATAS ( VALUES ( fct_order_items[order_id] ), fct_orders[order_id] )
+)
+
+Avg Delivery Days (by item) =
+CALCULATE (
+    [Avg Delivery Days],
+    TREATAS ( VALUES ( fct_order_items[order_id] ), fct_orders[order_id] )
+)
+
+Avg Review Score (by item) =
+CALCULATE (
+    [Avg Review Score],
+    TREATAS ( VALUES ( fct_order_items[order_id] ), fct_orders[order_id] )
+)
+
+Negative Review Rate % (by item) =
+CALCULATE (
+    [Negative Review Rate %],
+    TREATAS ( VALUES ( fct_order_items[order_id] ), fct_orders[order_id] )
+)
+
+Score Gap (by item) =
+CALCULATE (
+    [Score Gap (On Time - Late)],
+    TREATAS ( VALUES ( fct_order_items[order_id] ), fct_orders[order_id] )
+)
+
+
+// ---------------------------------------------------------------------
+// HELPERS FOR THE NARRATIVE
+// ---------------------------------------------------------------------
+
+// Delivered orders counted on their DELIVERY date (inactive relationship)
+Orders by Delivery Date =
+CALCULATE (
+    [Delivered Orders],
+    USERELATIONSHIP ( fct_orders[order_delivered_customer_date_key], dim_date[date_key] )
+)
+
+// Average order value paid (payments, including freight) – for installments (question vii)
+Avg Payment per Order =
+CALCULATE (
+    AVERAGE ( fct_orders[payment_value] ),
+    fct_orders[is_valid_order] = 1
+)
+
+
+// =====================================================================
+// CALCULATED COLUMNS (Modeling > New column, in table fct_orders)
+// =====================================================================
+
+// Delay bucket: shows how the score drops as the delay grows (KPI 11 in detail)
+Delay Bucket =
+SWITCH (
+    TRUE (),
+    ISBLANK ( fct_orders[delay_vs_estimate_days] ), BLANK (),
+    fct_orders[delay_vs_estimate_days] <= 0,  "0. On time",
+    fct_orders[delay_vs_estimate_days] <= 3,  "1. 1-3 days late",
+    fct_orders[delay_vs_estimate_days] <= 7,  "2. 4-7 days late",
+    fct_orders[delay_vs_estimate_days] <= 14, "3. 8-14 days late",
+    "4. 15+ days late"
+)
+
+// Installments bucket: does paying in installments increase the basket? (question vii)
+Installments Bucket =
+SWITCH (
+    TRUE (),
+    ISBLANK ( fct_orders[payment_installments] ), BLANK (),
+    fct_orders[payment_installments] <= 1, "1. 1 installment",
+    fct_orders[payment_installments] <= 3, "2. 2-3 installments",
+    fct_orders[payment_installments] <= 6, "3. 4-6 installments",
+    "4. 7+ installments"
+)
