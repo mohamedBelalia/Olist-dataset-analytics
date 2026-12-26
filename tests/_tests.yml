@@ -1,0 +1,27 @@
+version: 2
+
+data_tests:
+  - name: assert_delivery_not_before_purchase
+    description: >
+      Business rule (example of the assignment): no order is delivered before its
+      purchase date. Checked on fct_orders with the YYYYMMDD date keys.
+
+  - name: assert_is_late_consistent_with_dates
+    description: >
+      The is_late flag used by KPI 7 and 11 agrees with the dates: for every delivered
+      order, is_late = 1 if and only if the delivery date is after the promised date.
+
+  - name: assert_revenue_matches_source
+    description: >
+      Reconciliation: total price and total freight in fct_order_items equal the totals
+      of the raw order items file (no line lost or duplicated in the pipeline).
+
+  - name: assert_payments_match_source
+    description: >
+      Reconciliation: consolidating several payments per order does not change the
+      total amount paid (fct_orders vs raw payments file).
+
+  - name: assert_one_customer_per_unique_id
+    description: >
+      dim_customers has exactly one row per real customer (customer_unique_id) of the
+      raw data: 96,096 customers.
