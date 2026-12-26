@@ -1,0 +1,7 @@
+projet_bi_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: projet_bi.duckdb
+      threads: 4

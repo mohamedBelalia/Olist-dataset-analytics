@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: brut
+    schema: source_data
+    tables:
+      - name: clients
+      - name: commandes
+      - name: lignes_commande
+      - name: produits
