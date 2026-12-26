@@ -235,6 +235,7 @@ Details: [readme/06_business_tests.md](readme/06_business_tests.md).
 | 7 – Documentation and lineage | [readme/07_documentation_lineage.md](readme/07_documentation_lineage.md) |
 | 8 – Project README | [readme/08_project_readme.md](readme/08_project_readme.md) |
 | 9 – Dashboard (Power BI) | [readme/09_dashboard.md](readme/09_dashboard.md) |
+| 10 – Findings, recommendations and defense | [readme/10_findings_and_defense.md](readme/10_findings_and_defense.md) |
 
 ---
 
