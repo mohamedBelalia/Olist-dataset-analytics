@@ -1,0 +1,250 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: One row per order. Dates typed as timestamps, status in lower case. All statuses are kept.
+    columns:
+      - name: order_id
+        description: Order identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer identifier for this order (link to stg_customers).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        description: Order status (delivered, shipped, canceled, unavailable, ...).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'created', 'approved']
+      - name: order_purchase_timestamp
+        description: Date and time of purchase.
+        data_tests: [not_null]
+      - name: order_approved_at
+        description: Date and time the payment was approved.
+      - name: order_delivered_carrier_date
+        description: Date the order was handed to the carrier (166 orders have a date before the purchase in the raw data; not used in the KPIs).
+      - name: order_delivered_customer_date
+        description: Actual delivery date (null if the order was not delivered).
+      - name: order_estimated_delivery_date
+        description: Delivery date promised to the customer.
+
+  - name: stg_order_items
+    description: One row per product in an order. Amounts in BRL as decimal(10,2).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['order_id', 'order_item_id']
+    columns:
+      - name: order_id
+        description: Order identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: order_item_id
+        description: Sequence number of the item in the order.
+        data_tests: [not_null]
+      - name: product_id
+        description: Product identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: seller_id
+        description: Seller identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
+      - name: shipping_limit_date
+        description: Date by which the seller must hand the item to the carrier.
+      - name: price
+        description: Item price in BRL, excluding shipping.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: freight_value
+        description: Shipping cost of the item in BRL.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_payments
+    description: One row per payment. An order can have several payments (consolidated in int_payments_per_order).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['order_id', 'payment_sequential']
+    columns:
+      - name: order_id
+        description: Order identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_sequential
+        description: Sequence number of the payment in the order.
+      - name: payment_type
+        description: Payment method.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+      - name: payment_installments
+        description: Number of installments (2 payments have 0 in the raw data).
+      - name: payment_value
+        description: Amount paid in BRL.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+
+  - name: stg_reviews
+    description: Customer reviews, typed. Empty comments become null. Not deduplicated (done in int_reviews_per_order).
+    columns:
+      - name: review_id
+        description: Review identifier (not unique in the raw data).
+      - name: order_id
+        description: Reviewed order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: review_score
+        description: Score from 1 to 5.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: review_comment_title
+        description: Comment title (null if empty).
+      - name: review_comment_message
+        description: Comment text (null if empty).
+      - name: review_creation_date
+        description: Date the satisfaction survey was sent.
+      - name: review_answer_timestamp
+        description: Date and time of the answer. Used to keep the most recent review of an order.
+
+  - name: stg_customers
+    description: One row per customer_id (one per order). City in lower case, state in upper case.
+    columns:
+      - name: customer_id
+        description: Customer identifier for one order (primary key).
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        description: Real customer identifier (same person across orders).
+        data_tests: [not_null]
+      - name: customer_zip_code_prefix
+        description: First 5 digits of the zip code (text, keeps leading zeros).
+      - name: customer_city
+        description: City.
+      - name: customer_state
+        description: State (2-letter code).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('seed_state_region')
+                field: state_code
+
+  - name: stg_sellers
+    description: One row per seller. 17 malformed city names cleaned (e.g. 'sao paulo / sao paulo', e-mail or zip code in the city field).
+    columns:
+      - name: seller_id
+        description: Seller identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: seller_zip_code_prefix
+        description: First 5 digits of the zip code (text).
+      - name: seller_city
+        description: City (null when the raw value was an e-mail or a zip code).
+      - name: seller_state
+        description: State (2-letter code).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('seed_state_region')
+                field: state_code
+
+  - name: stg_products
+    description: One row per product. Missing category -> 'unknown', column name typos fixed, weight 0 -> null, volume computed.
+    columns:
+      - name: product_id
+        description: Product identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: product_category_name
+        description: Category in Portuguese ('unknown' for the 610 products without category).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_category_translation')
+                field: product_category_name
+      - name: product_name_length
+        description: Number of characters in the product name (raw column "product_name_lenght").
+      - name: product_description_length
+        description: Number of characters in the description (raw column "product_description_lenght").
+      - name: product_photos_qty
+        description: Number of photos.
+      - name: product_weight_g
+        description: Weight in grams (null when missing or 0 in the raw data).
+      - name: product_length_cm
+        description: Length in cm.
+      - name: product_height_cm
+        description: Height in cm.
+      - name: product_width_cm
+        description: Width in cm.
+      - name: product_volume_cm3
+        description: Computed volume = length x height x width (cm3).
+
+  - name: stg_category_translation
+    description: Portuguese -> English category names, completed with pc_gamer, portateis_cozinha_e_preparadores_de_alimentos and unknown.
+    columns:
+      - name: product_category_name
+        description: Category in Portuguese (primary key).
+        data_tests: [unique, not_null]
+      - name: product_category_name_english
+        description: Category in English.
+        data_tests: [not_null]
+
+  - name: stg_geolocation
+    description: One row per zip code prefix. Points outside Brazil removed (42 rows), coordinates averaged per prefix.
+    columns:
+      - name: zip_code_prefix
+        description: First 5 digits of the zip code (primary key).
+        data_tests: [unique, not_null]
+      - name: geolocation_lat
+        description: Average latitude of the prefix.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -33.75
+                max_value: 5.27
+      - name: geolocation_lng
+        description: Average longitude of the prefix.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -73.99
+                max_value: -34.79
+      - name: nb_raw_points
+        description: Number of raw points averaged (shows how duplicated the raw data was).
