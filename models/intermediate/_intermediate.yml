@@ -1,0 +1,144 @@
+version: 2
+
+models:
+  - name: int_payments_per_order
+    description: >
+      One row per order: its payments consolidated (sum of amounts, maximum installments,
+      main payment type = the type with the highest amount). 2,961 orders have several payments.
+    columns:
+      - name: order_id
+        description: Order identifier (primary key).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: main_payment_type
+        description: Payment type with the highest total amount in the order.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'boleto', 'voucher', 'debit_card', 'not_defined']
+      - name: payment_value
+        description: Total amount paid for the order (BRL), all payments included.
+        data_tests: [not_null]
+      - name: payment_installments
+        description: Maximum number of installments among the order's payments.
+      - name: nb_payments
+        description: Number of payments of the order.
+      - name: nb_payment_types
+        description: Number of distinct payment types used (e.g. credit card + voucher = 2).
+
+  - name: int_reviews_per_order
+    description: >
+      One row per reviewed order: the most recent review (latest answer date).
+      547 orders had several reviews in the raw data.
+    columns:
+      - name: order_id
+        description: Order identifier (primary key).
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: review_id
+        description: Identifier of the review kept.
+      - name: review_score
+        description: Score of the review kept (1 to 5).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: review_comment_title
+        description: Comment title.
+      - name: review_comment_message
+        description: Comment text.
+      - name: review_creation_date
+        description: Date the survey was sent.
+      - name: review_answer_timestamp
+        description: Date and time of the answer (used to choose the most recent review).
+      - name: nb_reviews
+        description: Number of reviews the order had in the raw data (1 for most orders).
+
+  - name: int_orders_enriched
+    description: >
+      One row per order with the business rules of Livrable 2: validity flag
+      (canceled / unavailable), delivery flag, delivery time, lateness, consolidated
+      payment and review, and the real customer (customer_unique_id).
+      Source of fct_orders.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_orders')
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_delivered = 0 or (delivery_days is not null and is_late is not null)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_delivered = 1 or (delivery_days is null and is_late is null)"
+    columns:
+      - name: order_id
+        description: Order identifier (primary key).
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer identifier for this order.
+        data_tests: [not_null]
+      - name: customer_unique_id
+        description: Real customer (same person across several orders).
+        data_tests: [not_null]
+      - name: order_status
+        description: Order status (all statuses kept).
+      - name: is_valid_order
+        description: 1 if the order counts in the sales KPIs, 0 if canceled or unavailable (1,234 orders).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: is_delivered
+        description: 1 if status = delivered AND a real delivery date exists. Delay KPIs use these orders only.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: order_purchase_timestamp
+        description: Date and time of purchase.
+      - name: order_approved_at
+        description: Date and time of payment approval.
+      - name: order_delivered_carrier_date
+        description: Date handed to the carrier.
+      - name: order_delivered_customer_date
+        description: Actual delivery date.
+      - name: order_estimated_delivery_date
+        description: Promised delivery date.
+      - name: delivery_days
+        description: Days between purchase and delivery (KPI 6). Null if not delivered.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: delay_vs_estimate_days
+        description: Days between the promised date and the delivery (positive = late, negative = early). Null if not delivered.
+      - name: is_late
+        description: 1 if delivered after the promised date, 0 if on time (KPI 7 and 11). Null if not delivered.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: main_payment_type
+        description: Main payment type of the order (null for the 1 order without payment).
+      - name: payment_value
+        description: Total paid for the order (BRL).
+      - name: payment_installments
+        description: Maximum number of installments.
+      - name: review_score
+        description: Score of the most recent review (null for the 768 orders without review).
