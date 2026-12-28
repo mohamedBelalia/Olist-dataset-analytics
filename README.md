@@ -328,18 +328,6 @@ The retail events, such as Black Friday, are calculated from calendar rules. The
 added file is recorded in [_seeds.yml](seeds/_seeds.yml). The Olist data is anonymized, and we
 made no attempt to identify customers or sellers.
 
----
-
-## Team
-
-Final project of the **Business Intelligence** module, Master IA 2026, Faculté des Sciences
-Semlalia, Marrakech. Supervised by **Pr. Jihad Zahir**.
-
-| Member | Contribution |
-|---|---|
-| Mohamed Belalia | *[to complete]* |
-| Mohamed Elkandali | *[to complete]* |
-
 **Use of generative AI.** As allowed by the assignment, we used an AI assistant (Claude, by
 Anthropic) to help write the dbt models, tests and documentation, profile the data and build the
 dashboard. We reviewed, ran and checked every choice, and each of us can explain the whole
