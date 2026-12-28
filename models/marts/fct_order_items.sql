@@ -1,9 +1,4 @@
--- Fact table at ORDER LINE grain: 1 row = 1 product of an order (Livrable 2, section 3).
--- Measures: price (revenue, KPI 1, 3, 4, 8), freight_value (KPI 8).
--- Degenerate dimensions: order_id, order_item_id, order_status.
--- Order-level attributes copied on each line (Kimball "header attributes on line facts"):
---   payment_type_key -> average basket by payment type (KPI 3)
---   is_valid_order   -> revenue excludes canceled / unavailable orders (KPI 1)
+
 
 with items as (
 

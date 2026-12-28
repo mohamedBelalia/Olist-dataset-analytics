@@ -1,8 +1,3 @@
--- Portuguese -> English category names.
--- Completes the raw table with the categories it does not translate (Livrable 2, section 4):
---   - pc_gamer                                        (missing in the raw file)
---   - portateis_cozinha_e_preparadores_de_alimentos   (missing in the raw file)
---   - unknown                                         (products without category, see stg_products)
 
 with source as (
 

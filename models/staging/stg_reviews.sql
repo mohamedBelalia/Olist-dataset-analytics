@@ -1,5 +1,3 @@
--- Customer reviews, typed. Duplicates are NOT removed here: some orders have
--- several reviews, the most recent one is kept in the intermediate layer.
 
 with source as (
 

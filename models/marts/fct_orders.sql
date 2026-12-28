@@ -1,8 +1,4 @@
--- Fact table at ORDER grain: 1 row = 1 order (Livrable 2, section 3).
--- Measures: payment_value, payment_installments, delivery_days, is_late, review_score.
--- Degenerate dimensions: order_id, order_status.
--- dim_date is used 3 times (role-playing): purchase, delivery, estimated delivery.
--- Sales KPIs filter on is_valid_order = 1; delay KPIs on is_delivered = 1.
+
 
 with orders as (
 

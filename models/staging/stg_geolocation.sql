@@ -1,6 +1,3 @@
--- One row per zip code prefix (1,000,163 raw rows -> about 19,000 prefixes).
--- - Points outside Brazil's bounding box (42 rows) are removed before averaging
--- - Coordinates = average of all the points of the prefix (Livrable 2, section 4)
 
 with source as (
 

@@ -1,12 +1,3 @@
-"""
-Generate seeds/seed_holidays.csv: Brazilian national public holidays and the main
-retail events for 2016-2018 (the period covered by the Olist dataset).
-
-- Public holidays: `holidays` Python library (MIT license), country = Brazil.
-- Commercial events: computed from their fixed calendar rules (see below).
-
-Run from the projet_bi_dbt folder:  python scripts/generate_holidays_seed.py
-"""
 import csv
 from datetime import date, timedelta
 from pathlib import Path
@@ -18,7 +9,6 @@ OUTPUT = Path("seeds/seed_holidays.csv")
 
 
 def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
-    """n-th given weekday (Monday=0 ... Sunday=6) of a month."""
     first = date(year, month, 1)
     offset = (weekday - first.weekday()) % 7
     return first + timedelta(days=offset + 7 * (n - 1))

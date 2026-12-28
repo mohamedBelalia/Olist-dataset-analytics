@@ -1,5 +1,3 @@
--- One row per payment of an order (an order can have several payments).
--- Consolidation per order is done in the intermediate layer.
 
 with source as (
 

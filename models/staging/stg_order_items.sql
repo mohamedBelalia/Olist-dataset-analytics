@@ -1,4 +1,3 @@
--- One row per product in an order. Amounts typed as decimal(10,2) (BRL).
 
 with source as (
 

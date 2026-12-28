@@ -1,7 +1,4 @@
--- Business test: the is_late flag (KPI 7 and 11) must agree with the dates.
--- For every delivered order:
---   is_late = 1  <=>  delivery date > promised date
--- Fails if one order has a flag that contradicts its dates.
+
 
 select
     order_id,

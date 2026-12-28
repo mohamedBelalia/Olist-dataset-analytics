@@ -1,5 +1,4 @@
--- Product dimension: one row per product.
--- Hierarchy: product -> category (Portuguese and English names).
+
 
 with products as (
 

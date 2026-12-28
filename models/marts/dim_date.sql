@@ -1,9 +1,3 @@
--- Date dimension: one row per day from 2016-01-01 to 2018-12-31
--- (covers every purchase, delivery and estimated delivery date of the dataset).
--- Hierarchy: day -> month -> quarter -> year.
--- Enriched with public holidays and retail events (seed_holidays).
--- Role-playing dimension: used 3 times by fct_orders (purchase, delivery, estimated delivery).
-
 with spine as (
 
     {{ dbt_utils.date_spine(

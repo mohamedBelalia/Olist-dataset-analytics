@@ -1,6 +1,3 @@
--- One row per seller. Cleans 17 malformed city names found in the raw data,
--- e.g. 'sao paulo / sao paulo' -> 'sao paulo', 'sbc/sp' -> 'sbc',
--- and an e-mail address or a zip code typed in the city field -> null.
 
 with source as (
 

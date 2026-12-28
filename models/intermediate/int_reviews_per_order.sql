@@ -1,6 +1,3 @@
--- One row per reviewed order: the MOST RECENT review is kept (Livrable 2, section 2 and 4).
--- 547 orders have several reviews in the raw data. Keeping one review per order
--- prevents an order from weighing more than the others in the average score.
 
 with reviews as (
 

@@ -1,8 +1,3 @@
--- Customer dimension: one row per REAL customer (customer_unique_id).
--- 99,441 customer_id (one per order) -> 96,096 customers (Livrable 2, section 4).
--- 250 customers ordered from several addresses: the address of their most recent order is kept.
--- Hierarchy: city -> state -> region (region from seed_state_region, IBGE).
-
 with orders as (
 
     select order_id, customer_id, order_purchase_timestamp

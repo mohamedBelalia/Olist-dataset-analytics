@@ -1,5 +1,3 @@
--- Seller dimension: one row per seller.
--- Hierarchy: city -> state -> region (region from seed_state_region, IBGE).
 
 with sellers as (
 

@@ -1,4 +1,3 @@
--- Payment type dimension: one row per payment type (5 values).
 
 with payment_types as (
 

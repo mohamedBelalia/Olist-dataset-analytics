@@ -1,12 +1,3 @@
--- One row per order, with the business rules of Livrable 2 (section 2 "Règles de calcul"):
--- - is_valid_order : 0 for canceled / unavailable orders -> excluded from SALES KPIs (status kept)
--- - is_delivered   : 1 only if status = delivered AND a real delivery date exists
---                    -> delay KPIs (6, 7, 11) are computed on these orders only
--- - delivery_days  : days between purchase and delivery            (KPI 6)
--- - is_late        : delivered after the promised date (1) or not (0) (KPI 7, 11)
--- - customer_unique_id : the real customer, used by dim_customers  (KPI 5)
--- - payments and review consolidated per order (one row each)
-
 with orders as (
 
     select * from {{ ref('stg_orders') }}

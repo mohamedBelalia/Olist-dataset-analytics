@@ -1,5 +1,3 @@
--- One row per customer_id (= one per order).
--- The real customer is customer_unique_id: grouping is done in dim_customers.
 
 with source as (
 

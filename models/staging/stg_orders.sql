@@ -1,5 +1,3 @@
--- One row per order: typed dates and normalized status.
--- Canceled / unavailable orders are KEPT here (filtered later through a flag).
 
 with source as (
 

@@ -1,8 +1,3 @@
--- One row per product.
--- - Missing category (610 products) -> 'unknown' (Livrable 2, section 4)
--- - Fixes the column name typos of the raw file ("lenght" -> "length")
--- - Weight 0 g (4 products) is impossible -> null
--- - Adds product_volume_cm3 = length x height x width
 
 with source as (
 

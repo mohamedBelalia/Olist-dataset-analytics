@@ -1,7 +1,3 @@
--- One row per order: consolidation of its payments (Livrable 2, section 3 "Paiements multiples").
--- - payment_value        = sum of all the payments of the order
--- - payment_installments = maximum number of installments
--- - main_payment_type    = payment type with the highest total amount in the order
 
 with payments as (
 
