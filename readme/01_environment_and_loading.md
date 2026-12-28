@@ -62,15 +62,15 @@ without duplicating rows. The script is the same one used in Livrable 1 and Livr
 ## Result
 
 ```
-source_data.olist_customers_dataset: 99441 lignes
-source_data.olist_geolocation_dataset: 1000163 lignes
-source_data.olist_order_items_dataset: 112650 lignes
-source_data.olist_order_payments_dataset: 103886 lignes
-source_data.olist_order_reviews_dataset: 99224 lignes
-source_data.olist_orders_dataset: 99441 lignes
-source_data.olist_products_dataset: 32951 lignes
-source_data.olist_sellers_dataset: 3095 lignes
-source_data.product_category_name_translation: 71 lignes
+source_data.olist_customers_dataset: 99441 rows
+source_data.olist_geolocation_dataset: 1000163 rows
+source_data.olist_order_items_dataset: 112650 rows
+source_data.olist_order_payments_dataset: 103886 rows
+source_data.olist_order_reviews_dataset: 99224 rows
+source_data.olist_orders_dataset: 99441 rows
+source_data.olist_products_dataset: 32951 rows
+source_data.olist_sellers_dataset: 3095 rows
+source_data.product_category_name_translation: 71 rows
 ```
 
 `dbt debug` ends with `Connection test: OK connection ok` and `All checks passed!`.

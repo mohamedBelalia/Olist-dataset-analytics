@@ -1,5 +1,7 @@
 # Olist e-commerce marketplace – BI project with dbt
 
+[![CI](https://github.com/mohamedBelalia/Olist-dataset-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/mohamedBelalia/Olist-dataset-analytics/actions/workflows/ci.yml)
+
 End-of-module project, **Business Intelligence**, Master IA 2026 – Faculté des Sciences
 Semlalia, Marrakech. Supervised by **Pr. Jihad Zahir**.
 
@@ -140,7 +142,10 @@ succeed.
 ├── explore_olist.py             # data exploration (figures of Livrable 2)
 ├── export_marts.py              # marts → exports/*.parquet for the dashboard
 ├── dashboard/                   # Power BI file + DAX measures
+├── .github/workflows/ci.yml     # CI: dbt build on every pull request
+├── ci/sample_data/              # small data sample used by the CI
 ├── scripts/
+│   ├── create_ci_sample.py
 │   └── generate_holidays_seed.py
 ├── seeds/                       # enrichments + _seeds.yml (provenance)
 ├── models/
@@ -204,6 +209,10 @@ Details: [readme/03](readme/03_staging_layer.md) and [readme/04](readme/04_inter
 
 Details: [readme/06_business_tests.md](readme/06_business_tests.md).
 
+**Continuous integration:** GitHub Actions rebuilds the pipeline and runs all the tests on a
+sample of 889 orders, for every pull request and every push to `main`
+([readme/11](readme/11_continuous_integration.md)).
+
 ---
 
 ## Key results
@@ -236,6 +245,7 @@ Details: [readme/06_business_tests.md](readme/06_business_tests.md).
 | 8 – Project README | [readme/08_project_readme.md](readme/08_project_readme.md) |
 | 9 – Dashboard (Power BI) | [readme/09_dashboard.md](readme/09_dashboard.md) |
 | 10 – Findings, recommendations and defense | [readme/10_findings_and_defense.md](readme/10_findings_and_defense.md) |
+| 11 – Continuous integration | [readme/11_continuous_integration.md](readme/11_continuous_integration.md) |
 
 ---
 

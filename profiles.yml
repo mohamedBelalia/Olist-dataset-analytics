@@ -3,5 +3,5 @@ projet_bi_dbt:
   outputs:
     dev:
       type: duckdb
-      path: projet_bi.duckdb
+      path: "{{ env_var('OLIST_DB', 'projet_bi.duckdb') }}"
       threads: 4
