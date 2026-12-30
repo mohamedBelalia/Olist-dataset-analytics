@@ -1,0 +1,62 @@
+name: dbt docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dbt and DuckDB
+        run: pip install -r requirements.txt
+
+      - name: Load the data sample
+        run: python load_source_data.py ci/sample_data
+
+      - name: Install dbt packages
+        run: dbt deps
+
+      - name: Build the models and run the tests
+        run: dbt build
+
+      - name: Generate the documentation
+        run: |
+          dbt docs generate --static
+          mkdir site
+          cp target/static_index.html site/index.html
+
+      - name: Prepare GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Publish the site
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -5,6 +5,7 @@ exposures:
     label: Olist marketplace dashboard (Power BI)
     type: dashboard
     maturity: medium
+    url: https://github.com/mohamedBelalia/Olist-dataset-analytics#dashboard
     description: >
       Power BI dashboard answering the business question: which categories, regions and
       sellers generate the revenue, and how much does delivery quality affect customer

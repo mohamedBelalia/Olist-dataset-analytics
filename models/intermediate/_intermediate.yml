@@ -69,7 +69,7 @@ models:
 
   - name: int_orders_enriched
     description: >
-      One row per order with the business rules of Livrable 2: validity flag
+      One row per order with the business rules: validity flag
       (canceled / unavailable), delivery flag, delivery time, lateness, consolidated
       payment and review, and the real customer (customer_unique_id).
       Source of fct_orders.

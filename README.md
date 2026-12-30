@@ -134,7 +134,8 @@ belong to the whole order. In a single table, the review of an order with 3 prod
 3 times in the average score.
 
 The marts also contain a few columns added after the diagram was drawn, such as `is_valid_order`
-and `is_delivered`. `dbt docs` describes every column.
+and `is_delivered`. The [online documentation](https://mohamedbelalia.github.io/Olist-dataset-analytics/) describes every column
+and shows the lineage graph.
 
 ---
 
@@ -187,7 +188,7 @@ dbt build
 
 | Command | Use |
 |---|---|
-| `dbt docs generate`, then `dbt docs serve` | Browse the tables, columns and lineage graph |
+| `dbt docs generate`, then `dbt docs serve` | Browse the documentation locally |
 | `dbt build --select +fct_orders` | Build a model and everything it depends on |
 | `dbt test --select test_type:singular` | Run only the 5 business tests |
 | `dbt show --select stg_orders --limit 5` | Preview a model |

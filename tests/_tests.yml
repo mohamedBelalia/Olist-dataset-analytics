@@ -3,7 +3,7 @@ version: 2
 data_tests:
   - name: assert_delivery_not_before_purchase
     description: >
-      Business rule (example of the assignment): no order is delivered before its
+      Business rule: no order is delivered before its
       purchase date. Checked on fct_orders with the YYYYMMDD date keys.
 
   - name: assert_is_late_consistent_with_dates

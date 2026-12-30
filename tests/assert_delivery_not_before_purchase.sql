@@ -1,4 +1,4 @@
--- Business test (example given in the assignment):
+-- Business test:
 -- an order can never be delivered before it was purchased.
 -- The test FAILS if this query returns at least one row.
 
