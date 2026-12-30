@@ -1,16 +1,17 @@
 {% docs __overview__ %}
 
-# Olist e-commerce marketplace – BI project
+# Olist e-commerce analytics
 
-Master IA 2026 – Business Intelligence module (Pr. Jihad Zahir).
-Mohamed Belalia, Mohamed Elkandali.
+Documentation of the dbt project that turns the raw Olist files into a tested star schema.
+By Mohamed Belalia and Mohamed Elkandali. Code, dashboard and findings are on
+[GitHub](https://github.com/mohamedBelalia/Olist-dataset-analytics).
 
 ## Business question
 
 > Which categories, regions and sellers generate the marketplace's revenue, and how much
 > does delivery quality affect customer satisfaction?
 
-Three axes: **Sales**, **Logistics**, **Satisfaction** (11 KPIs, see Livrable 2).
+Three axes: **Sales**, **Logistics**, **Satisfaction** (11 KPIs).
 
 ## Data
 
@@ -41,7 +42,7 @@ Two fact tables sharing five dimensions:
 ## Navigating this documentation
 
 - **Project** tab (left): models by folder, with their description, columns and tests.
-- **Database** tab: the objects as they exist in DuckDB.
+- **Database** tab: the same objects, grouped by DuckDB schema.
 - **Lineage graph** (blue button, bottom right): dependencies from the raw sources to the
   star schema.
 
