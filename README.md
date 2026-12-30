@@ -328,8 +328,3 @@ sample, for each pull request and each push to `main`.
 The retail events, such as Black Friday, are calculated from calendar rules. The origin of each
 added file is recorded in [_seeds.yml](seeds/_seeds.yml). The Olist data is anonymized, and we
 made no attempt to identify customers or sellers.
-
-**Use of generative AI.** As allowed by the assignment, we used an AI assistant (Claude, by
-Anthropic) to help write the dbt models, tests and documentation, profile the data and build the
-dashboard. We reviewed, ran and checked every choice, and each of us can explain the whole
-project.
